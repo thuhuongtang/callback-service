@@ -1,0 +1,13 @@
+server:
+  error:
+    include-stacktrace: never
+    include-message: never
+
+spring:
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+
+callback:
+  hmac-secret: ${CALLBACK_HMAC_SECRET}

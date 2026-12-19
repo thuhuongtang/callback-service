@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:mysql://host.docker.internal:3306/callback_service
+    username: app
+    password: app
+
+logging:
+  level:
+    com.huong: DEBUG
+    org.flywaydb: DEBUG
+
+callback:
+  hmac-secret: dev-only-secret

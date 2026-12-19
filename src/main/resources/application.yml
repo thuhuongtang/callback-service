@@ -1,0 +1,28 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: callbackservice
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/callback_service
+    username: app
+    password: ${DB_PASSWORD:app}
+  jpa:
+    hibernate:
+      ddl-auto: none      # Flyway owns the schema; Hibernate only checks it
+    open-in-view: false
+  flyway:
+    enabled: true
+  management:
+    endpoints:
+      web:
+        base-path: /actuator
+        path-mapping:
+          health: health
+        exposure:
+          include: health
+    endpoint:
+      health:
+        show-details: never
