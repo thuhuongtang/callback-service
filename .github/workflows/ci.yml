@@ -36,3 +36,34 @@ jobs:
           path: |
             build/reports/tests/test
             build/reports/jacoco
+
+  security-scan:
+    runs-on: ubuntu-latest
+    needs: build            # name of your existing build/test job
+    permissions:
+      contents: read
+      security-events: write   # only needed for SARIF upload
+    steps:
+      - uses: actions/checkout@v4
+
+      # Dependencies (reads gradle.lockfile)
+      - name: Scan dependencies
+        uses: aquasecurity/trivy-action@<pinned-sha>
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # Image
+      - name: Build image
+        run: docker build -t callback-service:${{ github.sha }} .
+
+      - name: Scan image
+        uses: aquasecurity/trivy-action@<pinned-sha>
+        with:
+          image-ref: callback-service:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'

@@ -63,3 +63,7 @@ tasks.bootJar {
 tasks.jar {
 	enabled = false
 }
+
+dependencyLocking {
+	lockAllConfigurations()
+}
