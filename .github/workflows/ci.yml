@@ -39,7 +39,7 @@ jobs:
 
   security-scan:
     runs-on: ubuntu-latest
-    needs: build            # name of your existing build/test job
+    needs: build-and-test            # name of your existing build/test job
     permissions:
       contents: read
       security-events: write   # only needed for SARIF upload
