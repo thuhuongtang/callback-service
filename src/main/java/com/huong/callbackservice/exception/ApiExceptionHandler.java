@@ -18,22 +18,24 @@ import java.util.List;
 @RestControllerAdvice
 public class ApiExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(ApiExceptionHandler.class);
-    @ExceptionHandler(MethodArgumentNotValidException.class) // body validation
-    ResponseEntity<ApiError> body(MethodArgumentNotValidException ex){
-        var issues =ex.getBindingResult().getFieldErrors().stream()
-                .map(f->new ApiError.FieldIssue(f.getField(),f.getDefaultMessage())).toList();
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+        // body validation
+    ResponseEntity<ApiError> body(MethodArgumentNotValidException ex) {
+        var issues = ex.getBindingResult().getFieldErrors().stream()
+                .map(f -> new ApiError.FieldIssue(f.getField(), f.getDefaultMessage())).toList();
         return ResponseEntity.badRequest().body(new ApiError("VALIDATION_FAILED",
                 "Invalid request", issues));
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    ResponseEntity<ApiError> badType(MethodArgumentTypeMismatchException ex){
+    ResponseEntity<ApiError> badType(MethodArgumentTypeMismatchException ex) {
         return ResponseEntity.badRequest().body(new ApiError("INVALID_ID",
                 "Payment id must be a valid UUID", List.of()));
     }
 
     @ExceptionHandler(HandlerMethodValidationException.class)
-    ResponseEntity<ApiError> params(HandlerMethodValidationException ex){
+    ResponseEntity<ApiError> params(HandlerMethodValidationException ex) {
         var issues = ex.getParameterValidationResults().stream()
                 .flatMap(r -> {
                     if (r instanceof ParameterErrors pe) {            // @Valid object, e.g. the request body
@@ -50,13 +52,14 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(MissingRequestHeaderException.class)
-    ResponseEntity<ApiError> missingHeader(MissingRequestHeaderException ex){
+    ResponseEntity<ApiError> missingHeader(MissingRequestHeaderException ex) {
         return ResponseEntity.badRequest().body(new ApiError(
                 "MISSING_HEADER", "Missing header: " + ex.getHeaderName(), List.of()
         ));
     }
 
-    @ExceptionHandler(HttpMessageNotReadableException.class)      // bad JSON, unknown enum value
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+        // bad JSON, unknown enum value
     ResponseEntity<ApiError> unreadable(HttpMessageNotReadableException ex) {
         return ResponseEntity.badRequest().body(new ApiError("MALFORMED_REQUEST",
                 "Request body is not valid JSON or has an unsupported value", List.of()));
@@ -69,9 +72,21 @@ public class ApiExceptionHandler {
     }
 
     @ExceptionHandler(PaymentNotFoundException.class)
-    ResponseEntity<ApiError> paymentNotFound(PaymentNotFoundException ex){
+    ResponseEntity<ApiError> paymentNotFound(PaymentNotFoundException ex) {
         return ResponseEntity.status(404).body(
                 new ApiError("PAYMENT_NOT_FOUND", ex.getMessage(), List.of())
         );
+    }
+
+    @ExceptionHandler(InvalidCallbackHeaderException.class)
+    ResponseEntity<ApiError> invalidSignature(InvalidCallbackHeaderException ex) {
+        return ResponseEntity.status(401).body(
+                new ApiError("INVALID_CALLBACK_HEADER", ex.getMessage(), List.of()));
+    }
+
+    @ExceptionHandler(InvalidCallbackPayloadException.class)
+    ResponseEntity<ApiError> invalidCallbackPayload(InvalidCallbackPayloadException ex) {
+        return ResponseEntity.badRequest().body(
+                new ApiError("INVALID_CALLBACK_PAYLOAD", ex.getMessage(), List.of()));
     }
 }

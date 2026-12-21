@@ -10,4 +10,8 @@ logging:
     org.flywaydb: DEBUG
 
 callback:
-  hmac-secret: dev-only-secret
+  secrets:
+    rapyd: test-secret
+    lepowr: test-secret
+    grow-pay: test-secret
+  timestamp-tolerance: 5m

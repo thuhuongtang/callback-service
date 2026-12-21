@@ -1,5 +1,6 @@
 package com.huong.callbackservice.controller;
 
+import com.huong.callbackservice.config.CallbackSignatureVerifier;
 import com.huong.callbackservice.domain.CallbackOutcome;
 import com.huong.callbackservice.domain.CallbackResult;
 import com.jayway.jsonpath.JsonPath;
@@ -18,6 +19,9 @@ import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
 import org.testcontainers.mysql.MySQLContainer;
 import tools.jackson.databind.ObjectMapper;
+
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 import static org.springframework.http.MediaType.APPLICATION_JSON;
@@ -45,6 +49,9 @@ public class CallbackIdempotencyIT {
     @Autowired
     ObjectMapper mapper;
 
+    @Autowired
+    CallbackSignatureVerifier verifier;
+
     @BeforeEach
     void cleanUp(){
         jdbcTemplate.execute("delete from processed_callback");
@@ -58,13 +65,19 @@ public class CallbackIdempotencyIT {
         String callback= """
                 {"eventId":"%s","paymentId":"%s","outcome":"%s"}
                 """.formatted("event-1",paymentId, CallbackOutcome.APPROVED);
+        String sign = verifier.sign("grow-pay", callback.getBytes(StandardCharsets.UTF_8));
+        String ts = Instant.now().plusSeconds(15).getEpochSecond()+"";
         String first = mvc.perform(post("/callbacks/grow-pay")
-                        .contentType(APPLICATION_JSON).content(callback))
+                        .contentType(APPLICATION_JSON).content(callback)
+                        .header("X-Signature", sign)
+                        .header("X-Timestamp", ts))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
 
         String second = mvc.perform(post("/callbacks/grow-pay")
-                        .contentType(APPLICATION_JSON).content(callback))
+                        .contentType(APPLICATION_JSON).content(callback)
+                        .header("X-Signature", sign)
+                        .header("X-Timestamp", ts))
                 .andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
         CallbackResult secondResult=mapper.readValue(second, CallbackResult.class);

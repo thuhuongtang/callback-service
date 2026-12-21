@@ -10,4 +10,8 @@ logging:
     root: WARN
 
 callback:
-  hmac-secret: test-secret
+  secrets:
+    rapyd: test-secret
+    lepowr: test-secret
+    grow-pay: test-secret
+  timestamp-tolerance: 5m
