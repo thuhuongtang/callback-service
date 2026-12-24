@@ -6,10 +6,6 @@ import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
 
 public record CreatePaymentRequest(
-        @NotBlank
-        @Size(max = 64)
-        String userId,
-
         @NotNull
         @DecimalMin(value = "0.00", message = "must be greater than zero")
         @Digits(integer = 15,fraction = 4)

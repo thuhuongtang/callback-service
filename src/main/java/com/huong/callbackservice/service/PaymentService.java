@@ -28,8 +28,8 @@ public class PaymentService {
         this.repository = repository;
     }
 
-    public PaymentResult create(String idempotencyKey, CreatePaymentRequest req) {
-        String hash = hash(req);
+    public PaymentResult create(String idempotencyKey, String userId, CreatePaymentRequest req) {
+        String hash = hash(req, userId);
         log.info("Request hash: {}", hash);
         Optional<Payment> existing = repository.findByIdempotencyKey(idempotencyKey);
         if (existing.isPresent()) {
@@ -37,7 +37,7 @@ public class PaymentService {
         }
         try {
             Payment saved = repository.save(Payment.pending(
-                    req.userId(), req.amount(), req.currency(),
+                    userId, req.amount(), req.currency(),
                     req.paymentMethod(), idempotencyKey, hash
             ));
             return new PaymentResult(saved, true);
@@ -56,8 +56,8 @@ public class PaymentService {
         return new PaymentResult(p, false);
     }
 
-    private String hash(CreatePaymentRequest req) {
-        String canonical = String.join("|", req.userId(),
+    private String hash(CreatePaymentRequest req, String userId) {
+        String canonical = String.join("|", userId,
                 req.amount().stripTrailingZeros().toPlainString(),
                 req.currency(), req.paymentMethod().name());
         log.info("canonical string: {}", canonical);
@@ -71,7 +71,9 @@ public class PaymentService {
     }
 
     @Transactional(readOnly = true)
-    public Payment get(UUID id) {
-        return repository.findById(id).orElseThrow(() -> new PaymentNotFoundException(id.toString()));
+    public Payment get(UUID id, String userId) {
+        return repository.findById(id)
+                .filter(payment -> payment.getUserId().equals(userId))
+                .orElseThrow(() -> new PaymentNotFoundException(id.toString()));
     }
 }

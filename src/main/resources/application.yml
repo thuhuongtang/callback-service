@@ -33,3 +33,9 @@ callback:
     lepowr: ${LEPOWR_CALLBACK_SECRET}
     grow-pay: ${GROW_PAY_CALLBACK_SECRET}
   timestamp-tolerance: 5m
+
+app:
+  jwt:
+    public-key: ${JWT_PUBLIC_KEY_LOCATION:classpath:dev-public.pem}
+    issuer: ${JWT_ISSUER:https://auth.local}
+    audience: ${JWT_AUDIENCE:callback-service}

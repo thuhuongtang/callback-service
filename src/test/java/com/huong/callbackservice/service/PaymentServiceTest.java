@@ -46,9 +46,9 @@ public class PaymentServiceTest {
     void sameKeyWithDifferentAmountIsRejected() {
         Payment existing = pendingPayment();
         when(paymentRepository.findByIdempotencyKey("key-123")).thenReturn(Optional.of(existing));
-        CreatePaymentRequest changedRequest = new CreatePaymentRequest("u123", new BigDecimal("10"),
+        CreatePaymentRequest changedRequest = new CreatePaymentRequest(new BigDecimal("10"),
                 "EUR", PaymentMethod.CARD);
-        assertThatThrownBy(() -> paymentService.create("key-123", changedRequest))
+        assertThatThrownBy(() -> paymentService.create("key-123", "u123", changedRequest))
                 .isInstanceOf(IdempotencyConflictException.class);
         verify(paymentRepository, never()).save(any());
     }
@@ -57,9 +57,9 @@ public class PaymentServiceTest {
     void sameKeyWithSameRequestBodyIsReturned() {
         Payment existing = pendingPayment();
         when(paymentRepository.findByIdempotencyKey("i1123")).thenReturn(Optional.of(existing));
-        CreatePaymentRequest request = new CreatePaymentRequest("u123", new BigDecimal("50.5"),
+        CreatePaymentRequest request = new CreatePaymentRequest(new BigDecimal("50.5"),
                 "EUR", PaymentMethod.CARD);
-        PaymentResult result = paymentService.create("i1123", request);
+        PaymentResult result = paymentService.create("i1123", "u123", request);
         assertThat(result.created()).isFalse();
         verify(paymentRepository, never()).save(any());
     }
@@ -70,7 +70,7 @@ public class PaymentServiceTest {
         UUID id = UUID.randomUUID();
         ReflectionTestUtils.setField(existing, "id", id);
         when(paymentRepository.findById(id)).thenReturn(Optional.of(existing));
-        Payment found = paymentService.get(id);
+        Payment found = paymentService.get(id, existing.getUserId());
         assertThat(found.getId()).isEqualTo(id);
     }
 
@@ -78,7 +78,7 @@ public class PaymentServiceTest {
     void getInvalidPaymentId() {
         UUID id = UUID.randomUUID();
         when(paymentRepository.findById(id)).thenThrow(new PaymentNotFoundException(id.toString()));
-        assertThatThrownBy(() -> paymentService.get(id))
+        assertThatThrownBy(() -> paymentService.get(id, "user-1"))
                 .isInstanceOf(PaymentNotFoundException.class);
     }
 
@@ -90,23 +90,23 @@ public class PaymentServiceTest {
                 .thenReturn(Optional.empty()) // first lookup
                 .thenReturn(Optional.of(payment));
         when(paymentRepository.save(any(Payment.class))).thenThrow(new DataIntegrityViolationException("duplicate key"));
-        CreatePaymentRequest request = new CreatePaymentRequest("u123", new BigDecimal("50.5"),
+        CreatePaymentRequest request = new CreatePaymentRequest(new BigDecimal("50.5"),
                 "EUR", PaymentMethod.CARD);
-        PaymentResult result = paymentService.create("key-123", request);
+        PaymentResult result = paymentService.create("key-123", "u123", request);
         assertThat(result.created()).isFalse();
         assertThat(result.payment()).isSameAs(payment);
     }
 
     @Test
-    void paymentIsPersistedSuccessfully(){
+    void paymentIsPersistedSuccessfully() {
         when(paymentRepository.findByIdempotencyKey("key-123")).thenReturn(Optional.empty());
-        Payment pending=mock(Payment.class);
-        UUID id=UUID.randomUUID();
+        Payment pending = mock(Payment.class);
+        UUID id = UUID.randomUUID();
         when(pending.getId()).thenReturn(id);
         when(paymentRepository.save(any(Payment.class))).thenReturn(pending);
-        CreatePaymentRequest request = new CreatePaymentRequest("u123", new BigDecimal("50.5"),
+        CreatePaymentRequest request = new CreatePaymentRequest(new BigDecimal("50.5"),
                 "EUR", PaymentMethod.CARD);
-        PaymentResult result=paymentService.create("key-123", request);
+        PaymentResult result = paymentService.create("key-123", "u123", request);
         assertThat(result.created()).isTrue();
         assertThat(result.payment().getId()).isEqualTo(id);
     }

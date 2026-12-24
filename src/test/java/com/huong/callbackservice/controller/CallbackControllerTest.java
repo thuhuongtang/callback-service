@@ -1,6 +1,7 @@
 package com.huong.callbackservice.controller;
 
 import com.huong.callbackservice.config.CallbackSignatureVerifier;
+import com.huong.callbackservice.config.SecurityConfig;
 import com.huong.callbackservice.domain.CallbackOutcome;
 import com.huong.callbackservice.domain.CallbackRequest;
 import com.huong.callbackservice.domain.CallbackResult;
@@ -9,6 +10,7 @@ import com.huong.callbackservice.service.CallbackService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -26,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CallbackController.class)
+@Import(SecurityConfig.class)
 public class CallbackControllerTest {
     @Autowired
     MockMvc mockMvc;
