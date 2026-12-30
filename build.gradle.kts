@@ -24,6 +24,10 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	implementation("org.springframework.boot:spring-boot-starter-security-oauth2-resource-server")
+	// aws sqs
+	implementation(platform("software.amazon.awssdk:bom:2.31.0"))
+	implementation("software.amazon.awssdk:sqs")
+
 	runtimeOnly("org.flywaydb:flyway-mysql")
 	runtimeOnly("com.mysql:mysql-connector-j")
 	implementation("org.springframework.boot:spring-boot-starter-actuator")

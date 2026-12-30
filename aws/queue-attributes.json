@@ -1,0 +1,4 @@
+{
+  "VisibilityTimeout": "60",
+  "RedrivePolicy": "{\"deadLetterTargetArn\":\"arn:aws:sqs:ap-south-1:471533886113:payment-status-changed-dlq\",\"maxReceiveCount\":\"3\"}"
+}

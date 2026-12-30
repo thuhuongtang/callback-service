@@ -9,12 +9,12 @@ import java.time.Instant;
 import java.util.UUID;
 
 public record PaymentResponse(
-        UUID id, String userId, BigDecimal amount,
+        UUID id, BigDecimal amount,
         String currency, PaymentMethod paymentMethod, PaymentStatus status,
         Instant createdAt
 ) {
     public static PaymentResponse from(Payment p) {
-        return new PaymentResponse(p.getId(), p.getUserId(), p.getAmount(),
+        return new PaymentResponse(p.getId(), p.getAmount(),
                 p.getCurrency(),
                 p.getPaymentMethod(), p.getStatus(), p.getCreatedAt());
     }

@@ -1,0 +1,26 @@
+{
+  "family": "callback-service",
+  "requiresCompatibilities": ["FARGATE"],
+  "networkMode": "awsvpc",
+  "cpu": "256",
+  "memory": "1024",
+  "executionRoleArn": "arn:aws:iam::471533886113:role/callback-exec",
+  "containerDefinitions": [{
+    "name": "app",
+    "image": "471533886113.dkr.ecr.ap-south-1.amazonaws.com/callback-service:282dcc1",
+    "portMappings": [{"containerPort": 8080}],
+    "environment": [
+      {"name": "SPRING_DATASOURCE_URL", "value": "jdbc:mysql://callback-db.ct420gc4w4an.ap-south-1.rds.amazonaws.com:3306/callback?sslMode=REQUIRED"},
+      {"name": "SPRING_DATASOURCE_USERNAME", "value": "app"},
+      {"name": "SERVER_PORT", "value": "8080"}
+    ],
+    "secrets": [
+      {"name": "SPRING_DATASOURCE_PASSWORD", "valueFrom": "arn:aws:ssm:ap-south-1:471533886113:parameter/callback/db-password"},
+      {"name": "RAPYD_CALLBACK_SECRET", "valueFrom": "arn:aws:ssm:ap-south-1:471533886113:parameter/callback/rapyd-secret"},
+      {"name": "LEPOWR_CALLBACK_SECRET", "valueFrom": "arn:aws:ssm:ap-south-1:471533886113:parameter/callback/lepowr-secret"},
+      {"name": "GROW_PAY_CALLBACK_SECRET", "valueFrom": "arn:aws:ssm:ap-south-1:471533886113:parameter/callback/grow-pay-secret"}
+    ],
+    "logConfiguration": {"logDriver": "awslogs", "options": {
+      "awslogs-group": "/ecs/callback-service", "awslogs-region": "ap-south-1", "awslogs-stream-prefix": "app"}}
+  }]
+}

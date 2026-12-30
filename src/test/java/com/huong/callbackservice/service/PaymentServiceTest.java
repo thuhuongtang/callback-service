@@ -7,7 +7,6 @@ import com.huong.callbackservice.dto.CreatePaymentRequest;
 import com.huong.callbackservice.exception.IdempotencyConflictException;
 import com.huong.callbackservice.exception.PaymentNotFoundException;
 import com.huong.callbackservice.repository.PaymentRepository;
-import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -22,7 +21,6 @@ import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -45,7 +43,8 @@ public class PaymentServiceTest {
     @Test
     void sameKeyWithDifferentAmountIsRejected() {
         Payment existing = pendingPayment();
-        when(paymentRepository.findByIdempotencyKey("key-123")).thenReturn(Optional.of(existing));
+        when(paymentRepository.findByUserIdAndIdempotencyKey(existing.getUserId(), "key-123"))
+                .thenReturn(Optional.of(existing));
         CreatePaymentRequest changedRequest = new CreatePaymentRequest(new BigDecimal("10"),
                 "EUR", PaymentMethod.CARD);
         assertThatThrownBy(() -> paymentService.create("key-123", "u123", changedRequest))
@@ -56,7 +55,8 @@ public class PaymentServiceTest {
     @Test
     void sameKeyWithSameRequestBodyIsReturned() {
         Payment existing = pendingPayment();
-        when(paymentRepository.findByIdempotencyKey("i1123")).thenReturn(Optional.of(existing));
+        when(paymentRepository.findByUserIdAndIdempotencyKey(existing.getUserId(), "i1123"))
+                .thenReturn(Optional.of(existing));
         CreatePaymentRequest request = new CreatePaymentRequest(new BigDecimal("50.5"),
                 "EUR", PaymentMethod.CARD);
         PaymentResult result = paymentService.create("i1123", "u123", request);
@@ -86,7 +86,7 @@ public class PaymentServiceTest {
     void concurrentDuplicateReturnsWinner() {
         Payment payment = mock(Payment.class);
         when(payment.getRequestHash()).thenReturn(HASH);
-        when(paymentRepository.findByIdempotencyKey("key-123"))
+        when(paymentRepository.findByUserIdAndIdempotencyKey("u123", "key-123"))
                 .thenReturn(Optional.empty()) // first lookup
                 .thenReturn(Optional.of(payment));
         when(paymentRepository.save(any(Payment.class))).thenThrow(new DataIntegrityViolationException("duplicate key"));
@@ -99,7 +99,7 @@ public class PaymentServiceTest {
 
     @Test
     void paymentIsPersistedSuccessfully() {
-        when(paymentRepository.findByIdempotencyKey("key-123")).thenReturn(Optional.empty());
+        when(paymentRepository.findByUserIdAndIdempotencyKey("u123", "key-123")).thenReturn(Optional.empty());
         Payment pending = mock(Payment.class);
         UUID id = UUID.randomUUID();
         when(pending.getId()).thenReturn(id);

@@ -29,9 +29,9 @@ spring:
 
 callback:
   secrets:
-    rapyd: ${RAPYD_CALLBACK_SECRET}
-    lepowr: ${LEPOWR_CALLBACK_SECRET}
-    grow-pay: ${GROW_PAY_CALLBACK_SECRET}
+    rapyd: ${RAPYD_CALLBACK_SECRET:test-secret}
+    lepowr: ${LEPOWR_CALLBACK_SECRET:test-secret}
+    grow-pay: ${GROW_PAY_CALLBACK_SECRET:test-secret}
   timestamp-tolerance: 5m
 
 app:
@@ -39,3 +39,9 @@ app:
     public-key: ${JWT_PUBLIC_KEY_LOCATION:classpath:dev-public.pem}
     issuer: ${JWT_ISSUER:https://auth.local}
     audience: ${JWT_AUDIENCE:callback-service}
+#  sqs:
+#    queue-url: https://sqs.ap-south-1.amazonaws.com/471533886113/payment-status-changed
+
+logging:
+  level:
+    org.springframework.security: DEBUG

@@ -31,7 +31,7 @@ public class PaymentService {
     public PaymentResult create(String idempotencyKey, String userId, CreatePaymentRequest req) {
         String hash = hash(req, userId);
         log.info("Request hash: {}", hash);
-        Optional<Payment> existing = repository.findByIdempotencyKey(idempotencyKey);
+        Optional<Payment> existing = repository.findByUserIdAndIdempotencyKey(userId, idempotencyKey);
         if (existing.isPresent()) {
             return replay(existing.get(), hash);
         }
@@ -42,7 +42,7 @@ public class PaymentService {
             ));
             return new PaymentResult(saved, true);
         } catch (DataIntegrityViolationException e) {
-            Payment winner = repository.findByIdempotencyKey(idempotencyKey)
+            Payment winner = repository.findByUserIdAndIdempotencyKey(userId, idempotencyKey)
                     .orElseThrow(() -> e);
             return replay(winner, hash);
         }
