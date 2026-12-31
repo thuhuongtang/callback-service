@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 15
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-java@v4
         with:
@@ -44,7 +44,7 @@ jobs:
       contents: read
       security-events: write   # only needed for SARIF upload
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Dependencies (reads gradle.lockfile)
       - name: Scan dependencies
@@ -81,7 +81,7 @@ jobs:
       CONTAINER_NAME: app
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Credentials come from the CodeBuild service role: no AWS keys in GitHub
       - id: ecr
