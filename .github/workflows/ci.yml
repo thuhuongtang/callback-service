@@ -67,3 +67,44 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: '1'
+
+  deploy:
+    runs-on: codebuild-callback-deploy-${{ github.run_id }}-${{ github.run_attempt }}
+    needs: [ build-and-test, security-scan ]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    timeout-minutes: 30
+    env:
+      AWS_REGION: ap-south-1
+      ECR_REPO: 471533886113.dkr.ecr.ap-south-1.amazonaws.com/callback-service
+      ECS_CLUSTER: callback
+      ECS_SERVICE: callback-service
+      CONTAINER_NAME: app
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # Credentials come from the CodeBuild service role: no AWS keys in GitHub
+      - id: ecr
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - id: image
+        name: Build and push image
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/$ECR_REPO:${{ github.sha }}"
+          docker build -t "$IMAGE" .
+          docker push "$IMAGE"
+          echo "uri=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - id: taskdef
+        uses: aws-actions/amazon-ecs-render-task-definition@v1
+        with:
+          task-definition: aws/task-definition.json
+          container-name: ${{ env.CONTAINER_NAME }}
+          image: ${{ steps.image.outputs.uri }}
+
+      - uses: aws-actions/amazon-ecs-deploy-task-definition@v2
+        with:
+          task-definition: ${{ steps.taskdef.outputs.task-definition }}
+          cluster: ${{ env.ECS_CLUSTER }}
+          service: ${{ env.ECS_SERVICE }}
+          wait-for-service-stability: true
