@@ -75,7 +75,7 @@ jobs:
     timeout-minutes: 30
     env:
       AWS_REGION: ap-south-1
-      ECR_REPO: 471533886113.dkr.ecr.ap-south-1.amazonaws.com/callback-service
+      ECR_REPO: callback-service
       ECS_CLUSTER: callback
       ECS_SERVICE: callback-service
       CONTAINER_NAME: app
