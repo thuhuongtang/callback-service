@@ -1,5 +1,5 @@
 # ---- Build stage: full JDK + Gradle ----
-FROM eclipse-temurin:17-jdk AS build
+FROM public.ecr.aws/docker/library/eclipse-temurin:17-jdk AS build
 WORKDIR /workspace
 
 # Copy build files first so the dependency layer is cached
@@ -11,7 +11,7 @@ COPY src src
 RUN ./gradlew --no-daemon bootJar -x test
 
 # ---- Runtime stage: JRE only, non-root ----
-FROM eclipse-temurin:17-jre-alpine
+FROM public.ecr.aws/docker/library/eclipse-temurin:17-jre-alpine
 
 # upgrade OS packages in the runtime stage
 RUN apk upgrade --no-cache
